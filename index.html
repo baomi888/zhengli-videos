@@ -270,23 +270,30 @@ function makePoster(v) {
   x.fillStyle = '#F2F1EC'; x.fillRect(0, 0, W, H);
   x.fillStyle = '#F5C400'; x.fillRect(0, 0, W, 16);
 
+  var lx = pad, ly = 78, ls = 126;
+  if (logoImg.complete && logoImg.naturalWidth) {
+    x.drawImage(logoImg, lx, ly, ls, ls);
+  } else {
+    x.fillStyle = '#F5C400'; x.fillRect(lx, ly, ls, ls);
+  }
+  var tx = lx + ls + 26;
   x.fillStyle = '#141414';
-  x.font = '800 42px ' + FONT;
-  x.fillText('广州市正力广告有限公司', pad, 152);
+  x.font = '800 50px ' + FONT;
+  x.fillText('广州市正力广告有限公司', tx, 140);
   x.fillStyle = '#8A8A82';
   x.font = '500 22px ' + FONT;
-  x.fillText('ZHENGLI SIGNAGE WORKS', pad, 190);
+  x.fillText('ZHENGLI SIGNAGE WORKS', tx, 180);
   x.textAlign = 'right';
-  x.fillText('NO.2026-1201', W - pad, 190);
+  x.fillText('NO.2026-1201', W - pad, 180);
   x.textAlign = 'left';
 
   // 编号块
   x.fillStyle = '#F5C400';
-  x.fillRect(pad, 238, 104, 104);
+  x.fillRect(pad, 250, 104, 104);
   x.fillStyle = '#141414';
   x.font = '900 48px ' + FONT;
   x.textAlign = 'center';
-  x.fillText(v.no, pad + 52, 306);
+  x.fillText(v.no, pad + 52, 318);
   x.textAlign = 'left';
 
   // 剧名（自动缩到放得下）
@@ -297,14 +304,14 @@ function makePoster(v) {
     fs -= 3;
   } while (x.measureText(v.name).width > maxW && fs > 30);
   x.fillStyle = '#141414';
-  x.fillText(v.name, pad + 132, 300);
+  x.fillText(v.name, pad + 132, 312);
 
   x.font = '500 28px ' + FONT;
   x.fillStyle = '#8A8A82';
-  x.fillText(v.tag + ' · ' + v.dur, pad + 132, 346);
+  x.fillText(v.tag + ' · ' + v.dur, pad + 132, 358);
 
   // 二维码 700
-  var qs = 700, qx = (W - qs) / 2, qy = 420;
+  var qs = 700, qx = (W - qs) / 2, qy = 430;
   x.fillStyle = '#FFFFFF';
   x.fillRect(qx - 24, qy - 24, qs + 48, qs + 48);
   var qr = qrcode(0, 'M');
@@ -344,6 +351,8 @@ document.getElementById('qDl').addEventListener('click', function () {
 });
 
 var curIndex = 0;
+var logoImg = new Image();
+logoImg.src = 'logo.jpg';
 
 select(0);
 </script></script>
