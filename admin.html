@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>正力广告 · 反馈后台</title>
+<style>
+  :root{
+    --paper:#F2F1EC; --card:#FFFFFF; --ink:#141414; --yellow:#F5C400;
+    --dim:#8A8A82; --line:#DCDBD3; --line2:#C6C5BC; --red:#C8311B; --green:#1D7A45;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{background:var(--paper);color:var(--ink);line-height:1.5;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 18px 56px;}
+
+  /* 顶栏 */
+  .top{display:flex;align-items:center;gap:10px;padding:18px 0 14px;}
+  .top img{width:34px;height:34px;flex:none;}
+  .top .co{font-size:14px;font-weight:800;letter-spacing:.2px;line-height:1.25;}
+  .top .co span{display:block;font-size:8px;color:var(--dim);letter-spacing:1.6px;margin-top:3px;font-weight:500;}
+  .top .live{margin-left:auto;font-size:10px;color:var(--dim);letter-spacing:1px;}
+  .top .live b{color:var(--green);}
+
+  /* 标题条 */
+  .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
+    padding:16px 0 14px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line2);flex-wrap:wrap;}
+  .hd h1{font-size:30px;font-weight:900;letter-spacing:-1.6px;line-height:1;}
+  .hd .act{display:flex;gap:8px;padding-bottom:2px;}
+  .hd button{background:#fff;border:1px solid var(--line2);color:var(--ink);border-radius:1px;
+    padding:9px 13px;font-size:11.5px;font-weight:700;letter-spacing:1px;font-family:inherit;cursor:pointer;}
+  .hd button:hover{border-color:var(--ink);}
+  .hd button.primary{background:var(--ink);border-color:var(--ink);color:#fff;}
+
+  /* 概览 */
+  .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+    border:1px solid var(--line);border-top:none;}
+  .kpi div{background:#fff;padding:16px 14px;}
+  .kpi b{display:block;font-size:30px;font-weight:900;letter-spacing:-1.5px;line-height:1;font-variant-numeric:tabular-nums;}
+  .kpi span{display:block;margin-top:6px;font-size:10px;color:var(--dim);letter-spacing:1.4px;}
+
+  /* 两栏：手机单列，桌面左窄右宽 */
+  .grid{display:grid;grid-template-columns:1fr;gap:22px;margin-top:26px;}
+  .col-a h2,.col-b h2{font-size:11.5px;font-weight:900;letter-spacing:2.2px;}
+  .col-a h2::before,.col-b h2::before{content:"";display:inline-block;width:4px;height:11px;
+    background:var(--yellow);margin-right:8px;vertical-align:-1px;}
+
+  /* 播放排行 */
+  .rank{margin-top:12px;border-top:1px solid var(--line2);}
+  .rank .item{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;
+    padding:11px 0;border-bottom:1px solid var(--line);}
+  .rank .no{font-size:11px;font-weight:900;color:var(--dim);font-variant-numeric:tabular-nums;}
+  .rank .nm{font-size:13.5px;font-weight:700;letter-spacing:-.2px;}
+  .rank .bar{grid-column:2 / -1;height:3px;background:#E4E3DB;margin-top:7px;}
+  .rank .bar i{display:block;height:100%;background:var(--yellow);}
+  .rank .n{font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;}
+
+  /* 搜索 */
+  .search{margin-top:12px;display:flex;gap:8px;}
+  .search input{flex:1;background:#fff;border:1px solid var(--line2);border-radius:1px;
+    padding:10px 12px;font-size:14px;font-family:inherit;color:var(--ink);outline:none;}
+  .search input:focus{border-color:var(--ink);}
+
+  /* 留言列表：手机卡片 */
+  .logs{margin-top:12px;}
+  .log{background:#fff;border:1px solid var(--line);border-radius:1px;padding:13px 14px;margin-bottom:8px;}
+  .log .h{display:flex;align-items:center;gap:10px;font-size:10px;color:var(--dim);
+    letter-spacing:.6px;font-variant-numeric:tabular-nums;}
+  .log .h .cp{margin-left:auto;background:none;border:none;color:var(--dim);font-size:10px;
+    text-decoration:underline;cursor:pointer;font-family:inherit;padding:0;}
+  .log .m{margin-top:7px;font-size:13.5px;line-height:1.65;color:#2A2A26;white-space:pre-wrap;word-break:break-word;}
+  .log .c{margin-top:8px;font-size:12.5px;font-weight:800;letter-spacing:.2px;word-break:break-all;}
+  .log .c em{font-style:normal;color:#B0AFA6;font-weight:500;}
+  .empty{padding:46px 0;text-align:center;color:#A9A8A0;font-size:12.5px;letter-spacing:.5px;}
+  .err{padding:18px 14px;background:#fff;border:1px solid var(--line);color:var(--red);font-size:13px;line-height:1.8;}
+
+  footer{display:flex;justify-content:space-between;margin-top:34px;padding-top:14px;
+    border-top:1px solid var(--line);font-size:9.5px;color:var(--dim);letter-spacing:1.2px;}
+
+  /* 口令门 */
+  .gate{position:fixed;inset:0;background:var(--paper);z-index:9;display:flex;
+    align-items:center;justify-content:center;padding:24px;}
+  .gate .box{width:100%;max-width:300px;}
+  .gate h2{font-size:26px;font-weight:900;letter-spacing:-1.2px;}
+  .gate p{margin-top:6px;font-size:11px;color:var(--dim);letter-spacing:1px;}
+  .gate input{width:100%;margin-top:20px;background:#fff;border:1px solid var(--line2);
+    border-radius:1px;padding:13px 14px;font-size:20px;letter-spacing:8px;text-align:center;
+    font-family:inherit;outline:none;font-variant-numeric:tabular-nums;}
+  .gate input:focus{border-color:var(--ink);}
+  .gate button{width:100%;height:46px;margin-top:9px;background:var(--ink);color:#fff;border:0;
+    border-radius:1px;font-size:13px;font-weight:800;letter-spacing:4px;font-family:inherit;cursor:pointer;}
+  .gate .e{margin-top:10px;font-size:11.5px;color:var(--red);letter-spacing:.5px;min-height:14px;}
+
+  @media (min-width:760px){
+    .wrap{padding:0 28px 64px;}
+    .hd h1{font-size:36px;}
+    .grid{grid-template-columns:300px 1fr;gap:30px;}
+    .kpi div{padding:18px 18px;}
+  }
+  body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;background:var(--yellow);z-index:9;}
+  body{padding-top:3px;}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="box">
+    <h2>经营后台</h2>
+    <p>广州市正力广告有限公司</p>
+    <input id="pw" type="tel" inputmode="numeric" maxlength="4" placeholder="————">
+    <button id="go">进入</button>
+    <div class="e" id="gerr"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="top">
+    <img src="logo.jpg" alt="正力广告">
+    <div class="co">广州市正力广告有限公司<span>ZHENGLI SIGNAGE WORKS</span></div>
+    <div class="live" id="live">连接中</div>
+  </div>
+
+  <div class="hd">
+    <h1>反馈后台</h1>
+    <div class="act">
+      <button id="refresh">刷新</button>
+      <button class="primary" id="export">导出表格</button>
+    </div>
+  </div>
+
+  <div class="kpi">
+    <div><b id="k-msg">—</b><span>客户留言</span></div>
+    <div><b id="k-view">—</b><span>视频播放</span></div>
+    <div><b id="k-day">—</b><span>最近一条</span></div>
+  </div>
+
+  <div class="grid">
+    <div class="col-a">
+      <h2>播放排行</h2>
+      <div class="rank" id="rank"></div>
+    </div>
+
+    <div class="col-b">
+      <h2>客户留言</h2>
+      <div class="search">
+        <input id="q" placeholder="搜内容或联系方式">
+      </div>
+      <div class="logs" id="logs"></div>
+    </div>
+  </div>
+
+  <footer><span>广州市正力广告有限公司</span><span>GUANGZHOU · CN</span></footer>
+</div>
+
+<script>
+var ENDPOINT = 'https://guanggaozi-install.app.workbuddy.host/.cloud/database/rest';
+var KEY = 'wbpk_FxkYl0HzIlRR4QksGjwf9S_af7YJQRZa60VP2HbQqVNRS3IvRdUXdXk';
+var PASS = '1201';
+var SLUG = {
+  'faguangzi': '01 广告发光字',
+  'jixian': '02 发光字接线',
+  'jinshu-beiguangzi': '03 金属背光字',
+  'jinshu-beiguangzi-en': '04 Metal Backlit',
+  'minizi': '05 迷你字',
+  'uv-ruanmo': '06 UV 软膜'
+};
+var rows = [];
+var counts = {};
+
+function q(str) {
+  return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function fmt(ts) {
+  var d = new Date(ts);
+  if (isNaN(d)) return ts || '';
+  var p = function (n) { return (n < 10 ? '0' : '') + n; };
+  return (d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function api(path) {
+  return fetch(ENDPOINT + path, { headers: { 'x-wb-webapp-access-key': KEY } })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+}
+
+function renderRank() {
+  var list = Object.keys(counts).map(function (k) { return { k: k, n: counts[k] }; })
+    .sort(function (a, b) { return b.n - a.n; });
+  var max = list.length ? Math.max.apply(null, list.map(function (x) { return x.n; })) : 1;
+  var box = document.getElementById('rank');
+  if (!list.length) { box.innerHTML = '<div class="log"><div class="c" style="color:#B0AFA6;font-weight:500">还没有播放记录</div></div>'; return; }
+  box.innerHTML = list.map(function (x, i) {
+    var pct = Math.max(2, Math.round(x.n / max * 100));
+    return '<div class="item"><span class="no">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span>' +
+      '<span class="nm">' + q(SLUG[x.k] || x.k) + '</span>' +
+      '<span class="n">' + x.n + '</span>' +
+      '<span class="bar"><i style="width:' + pct + '%"></i></span></div>';
+  }).join('');
+  if (window.__anim) window.__anim.bars();
+}
+
+function renderLogs() {
+  var kw = (document.getElementById('q').value || '').trim();
+  var list = rows.filter(function (r) {
+    if (!kw) return true;
+    return ((r.message || '') + ' ' + (r.contact || '')).indexOf(kw) >= 0;
+  });
+  var box = document.getElementById('logs');
+  if (!list.length) {
+    box.innerHTML = '<div class="empty">' + (kw ? '没有匹配的留言' : '还没有客户留言') + '</div>';
+    return;
+  }
+  box.innerHTML = list.map(function (r) {
+    return '<div class="log">' +
+      '<div class="h">' + fmt(r.created_at) + ' · NO.' + r.id + '</div>' +
+      '<div class="m">' + q(r.message) + '</div>' +
+      (r.contact
+        ? '<div class="c">' + q(r.contact) + ' <button class="cp" data-c="' + q(r.contact) + '">复制</button></div>'
+        : '<div class="c"><em>未留联系方式</em></div>') +
+      '</div>';
+  }).join('');
+  if (window.__anim) window.__anim.cards();
+}
+
+function renderKpi() {
+  var totalViews = 0;
+  for (var k in counts) totalViews += counts[k];
+  document.getElementById('k-msg').textContent = rows.length;
+  document.getElementById('k-view').textContent = totalViews;
+  document.getElementById('k-day').textContent = rows.length ? fmt(rows[0].created_at) : '—';
+  document.getElementById('k-day').style.fontSize = rows.length ? '17px' : '30px';
+  if (window.__anim) window.__anim.kpi();
+}
+
+function load() {
+  document.getElementById('live').textContent = '读取中';
+  Promise.all([
+    api('/feedback?select=id,message,contact,created_at&order=created_at.desc&limit=300'),
+    api('/video_views?select=slug&limit=5000')
+  ]).then(function (res) {
+    rows = res[0].filter(function (r) { return r.message && r.message.trim(); });
+    counts = {};
+    res[1].forEach(function (r) { counts[r.slug] = (counts[r.slug] || 0) + 1; });
+    document.getElementById('live').innerHTML = '<b>已连接</b>';
+    renderKpi(); renderRank(); renderLogs();
+  }).catch(function (e) {
+    document.getElementById('live').textContent = '连接失败';
+    document.getElementById('logs').innerHTML = '<div class="err">读取失败：' + q(e.message) + '<br>检查网络后再刷新</div>';
+  });
+}
+
+function start() {
+  document.getElementById('gate').remove();
+  document.getElementById('refresh').addEventListener('click', load);
+  document.getElementById('q').addEventListener('input', renderLogs);
+  document.getElementById('logs').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-c]');
+    if (!b) return;
+    navigator.clipboard.writeText(b.getAttribute('data-c')).then(function () { b.textContent = '已复制'; });
+  });
+  document.getElementById('export').addEventListener('click', function () {
+    var head = '时间,留言,联系方式\n';
+    var body = rows.map(function (r) {
+      var w = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+      return [w(fmt(r.created_at)), w(r.message), w(r.contact || '')].join(',');
+    }).join('\n');
+    var blob = new Blob(['\ufeff' + head + body], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '正力广告-客户留言-' + new Date().toISOString().slice(0, 10) + '.csv';
+    a.click();
+  });
+  load();
+}
+
+// 口令门
+if (localStorage.getItem('wb_admin_ok') === '1') {
+  start();
+} else {
+  var pw = document.getElementById('pw');
+  var submit = function () {
+    if (pw.value === PASS) {
+      localStorage.setItem('wb_admin_ok', '1');
+      start();
+    } else {
+      document.getElementById('gerr').textContent = '口令不对';
+      pw.value = '';
+      pw.focus();
+    }
+  };
+  document.getElementById('go').addEventListener('click', submit);
+  pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+  pw.focus();
+}
+</script>
+
+<script src="vendor/gsap.min.js"></script>
+<script>
+(function () {
+  if (!window.gsap) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.__anim = {
+    kpi: function () {
+      if (reduce) return;
+      [['k-msg', 'k-msg'], ['k-view', 'k-view']].forEach(function (pair) {
+        var el = document.getElementById(pair[0]);
+        var target = parseInt(el.textContent, 10);
+        if (isNaN(target)) return;
+        var o = { v: 0 };
+        gsap.to(o, {
+          v: target, duration: 0.9, ease: 'power2.out',
+          onUpdate: function () { el.textContent = Math.round(o.v); }
+        });
+      });
+    },
+    bars: function () {
+      if (reduce) return;
+      gsap.from('.rank .bar i', { width: 0, duration: 0.7, ease: 'power2.out', stagger: 0.05 });
+    },
+    cards: function () {
+      if (reduce) return;
+      var items = document.querySelectorAll('.log');
+      if (items.length) gsap.from(items, { autoAlpha: 0, y: 10, duration: 0.35, stagger: 0.04 });
+    }
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>正力广告 · 企业端</title>
+<style>
+  :root{--paper:#F2F1EC;--card:#fff;--ink:#141414;--mid:#4A4A45;--dim:#8A8A82;
+    --line:#DCDBD3;--line2:#C6C5BC;--yellow:#F5C400;--red:#C8311B;--green:#1D7A45;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{background:var(--paper);color:var(--ink);line-height:1.5;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;}
+  body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;background:var(--yellow);z-index:9;}
+  body{padding-top:3px;}
+  .wrap{max-width:900px;margin:0 auto;padding:0 18px 60px;}
+  [hidden]{display:none !important;}
+
+  /* 密钥门 */
+  .gate{position:fixed;inset:0;background:var(--paper);z-index:20;
+    display:flex;align-items:center;justify-content:center;padding:24px;}
+  .gate .box{width:100%;max-width:320px;}
+  .gate img{width:38px;height:38px;margin-bottom:14px;}
+  .gate h1{font-size:26px;font-weight:900;letter-spacing:-1.2px;}
+  .gate p{margin-top:6px;font-size:11px;color:var(--dim);letter-spacing:1.2px;}
+  .gate input{width:100%;margin-top:20px;background:#fff;border:1px solid var(--line2);
+    border-radius:1px;padding:13px 14px;font-size:18px;letter-spacing:2px;text-align:center;
+    font-family:inherit;outline:none;font-variant-numeric:tabular-nums;}
+  .gate input:focus{border-color:var(--ink);}
+  .gate button{width:100%;height:46px;margin-top:9px;background:var(--ink);color:#fff;border:0;
+    border-radius:1px;font-size:13px;font-weight:800;letter-spacing:4px;font-family:inherit;cursor:pointer;}
+  .gate .e{margin-top:10px;font-size:11.5px;color:var(--red);min-height:14px;}
+  .gate .hint{margin-top:18px;font-size:10.5px;color:var(--dim);line-height:1.9;letter-spacing:.4px;}
+
+  /* 顶栏 */
+  .top{display:flex;align-items:center;gap:10px;padding:18px 0 14px;}
+  .top img{width:32px;height:32px;}
+  .top .co{font-size:13.5px;font-weight:800;letter-spacing:.2px;}
+  .top .co span{display:block;font-size:8px;color:var(--dim);letter-spacing:1.6px;font-weight:500;margin-top:2px;}
+  .top .who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:11px;color:var(--dim);}
+  .top .who b{color:var(--ink);font-size:12px;}
+  .top .who button{background:none;border:1px solid var(--line2);border-radius:1px;padding:6px 10px;
+    font-size:11px;color:var(--mid);font-family:inherit;cursor:pointer;}
+
+  .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
+    padding:12px 0 14px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line2);flex-wrap:wrap;}
+  .hd h1{font-size:30px;font-weight:900;letter-spacing:-1.6px;line-height:1;}
+  .hd .tabs{display:flex;gap:6px;}
+  .hd .tabs button{background:none;border:1px solid var(--line2);border-radius:1px;padding:7px 12px;
+    font-size:11.5px;font-family:inherit;color:var(--mid);cursor:pointer;letter-spacing:.6px;}
+  .hd .tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700;}
+
+  /* 指标 */
+  .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+    border:1px solid var(--line);border-top:none;}
+  .kpi div{background:#fff;padding:15px 14px;}
+  .kpi b{display:block;font-size:28px;font-weight:900;letter-spacing:-1.4px;line-height:1;font-variant-numeric:tabular-nums;}
+  .kpi span{display:block;margin-top:6px;font-size:10px;color:var(--dim);letter-spacing:1.4px;}
+
+  /* 上传 */
+  .drop{margin-top:22px;background:#fff;border:1px dashed var(--line2);border-radius:2px;
+    padding:26px 18px;text-align:center;transition:border-color .15s,background .15s;}
+  .drop.over{border-color:var(--ink);background:#FAFAF6;}
+  .drop .big{font-size:15px;font-weight:800;letter-spacing:-.2px;}
+  .drop .sub{margin-top:6px;font-size:11.5px;color:var(--dim);}
+  .drop .pick{margin-top:14px;display:inline-flex;gap:8px;}
+  .drop button{background:var(--ink);color:#fff;border:0;border-radius:1px;padding:10px 16px;
+    font-size:12px;font-weight:800;letter-spacing:1px;font-family:inherit;cursor:pointer;}
+  .drop button.ghost{background:none;border:1px solid var(--line2);color:var(--mid);}
+
+  /* 待上传表单 */
+  .pending{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:2px;padding:16px;}
+  .pending .row{display:flex;gap:12px;align-items:center;}
+  .pending video{width:132px;background:#000;border:1px solid var(--line);}
+  .pending .f{flex:1;min-width:0;}
+  .pending label{display:block;font-size:10px;color:var(--dim);letter-spacing:1.4px;margin-bottom:5px;}
+  .pending input[type=text]{width:100%;background:#FBFBF8;border:1px solid var(--line);
+    border-radius:1px;padding:10px 11px;font-size:14.5px;font-family:inherit;outline:none;}
+  .pending input[type=text]:focus{border-color:var(--ink);background:#fff;}
+  .pending .meta{margin-top:8px;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;}
+  .pending .acts{margin-top:12px;display:flex;gap:8px;}
+  .pending .acts button{flex:1;height:40px;border-radius:1px;font-family:inherit;font-size:12.5px;
+    font-weight:800;letter-spacing:1px;cursor:pointer;}
+  .pending .acts .ok{background:var(--yellow);border:0;color:#141414;}
+  .pending .acts .no{background:none;border:1px solid var(--line2);color:var(--mid);}
+
+  /* 视频库 */
+  .sec{margin-top:26px;}
+  .sec h2{font-size:11.5px;font-weight:900;letter-spacing:2.2px;}
+  .sec h2::before{content:"";display:inline-block;width:4px;height:11px;background:var(--yellow);
+    margin-right:8px;vertical-align:-1px;}
+  .lib{margin-top:10px;border-top:1px solid var(--line2);}
+  .item{display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:start;
+    padding:14px 0;border-bottom:1px solid var(--line);}
+  .item .thumb{width:96px;height:54px;background:#111;border:1px solid var(--line2);
+    display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;}
+  .item .thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .item .thumb .off{position:absolute;inset:0;background:rgba(242,241,236,.82);
+    display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:1.5px;color:var(--mid);}
+  .item .info{min-width:0;}
+  .item .nm{font-size:16px;font-weight:800;letter-spacing:-.3px;}
+  .item .nm .tag{display:inline-block;vertical-align:2px;margin-left:7px;font-size:9px;font-weight:900;
+    letter-spacing:1.4px;padding:2px 6px;border-radius:1px;background:#EDECE5;color:var(--mid);}
+  .item .nm .tag.live{background:var(--green);color:#fff;}
+  .item .nm .tag.off{background:var(--red);color:#fff;}
+  .item .sub{margin-top:4px;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;}
+  .item .acts{margin-top:9px;display:flex;gap:6px;flex-wrap:wrap;}
+  .item .acts button{background:#fff;border:1px solid var(--line2);border-radius:1px;padding:6px 10px;
+    font-size:11px;font-family:inherit;color:var(--mid);cursor:pointer;letter-spacing:.4px;}
+  .item .acts button:hover{border-color:var(--ink);color:var(--ink);}
+  .item .acts button.warn{color:var(--red);border-color:#E7C6C0;}
+  .item .qr{width:86px;text-align:center;}
+  .item .qr canvas{width:86px;height:86px;display:block;border:1px solid var(--line);}
+  .item .qr a{display:block;margin-top:5px;font-size:10px;color:var(--dim);text-decoration:underline;white-space:nowrap;}
+  .empty{padding:34px 0;font-size:12px;color:#A9A8A0;letter-spacing:.4px;}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;
+    padding:10px 18px;border-radius:2px;font-size:12.5px;letter-spacing:.5px;opacity:0;pointer-events:none;
+    transition:opacity .2s;z-index:30;}
+  .toast.on{opacity:1;}
+  .foot{display:flex;justify-content:space-between;margin-top:34px;padding-top:14px;
+    border-top:1px solid var(--line);font-size:9.5px;color:var(--dim);letter-spacing:1.2px;}
+
+  @media (max-width:640px){
+    .item{grid-template-columns:86px 1fr;}
+    .item .qr{grid-column:1 / -1;display:flex;align-items:center;gap:14px;flex-wrap:nowrap;}
+    .item .qr canvas{width:64px;height:64px;flex:none;}
+    .item .qr a{white-space:nowrap;font-size:11px;}
+    .pending .row{flex-direction:column;align-items:stretch;}
+    .pending video{width:100%;}
+    .hd h1{font-size:26px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- 密钥门 -->
+<div class="gate" id="gate">
+  <div class="box">
+    <img src="logo.jpg" alt="正力广告">
+    <h1>企业端</h1>
+    <p>广州市正力广告有限公司</p>
+    <input id="key" type="tel" inputmode="numeric" maxlength="12" placeholder="输入企业密钥">
+    <button id="enter">进入</button>
+    <div class="e" id="gerr"></div>
+    <div class="hint">企业密钥由管理员发放，共用一把钥匙。</div>
+  </div>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <div class="top">
+    <img src="logo.jpg" alt="正力广告">
+    <div class="co">广州市正力广告有限公司<span>ZHENGLI SIGNAGE WORKS</span></div>
+    <div class="who"><b id="whoRole">客服</b><button id="logout">退出</button></div>
+  </div>
+
+  <div class="hd">
+    <h1>视频管理</h1>
+    <div class="tabs">
+      <button class="on" data-filter="all">全部</button>
+      <button data-filter="live">在线</button>
+      <button data-filter="off">已撤回</button>
+    </div>
+  </div>
+
+  <div class="kpi">
+    <div><b id="k-total">0</b><span>视频总数</span></div>
+    <div><b id="k-live">0</b><span>在线</span></div>
+    <div><b id="k-off">0</b><span>已撤回</span></div>
+  </div>
+
+  <div class="drop" id="drop">
+    <div class="big">把视频拖进来，或选择文件</div>
+    <div class="sub">支持 mp4 · 单个不超过 500MB</div>
+    <div class="pick">
+      <button id="pickFile">选择文件</button>
+      <button class="ghost" id="pickFiles">批量选择</button>
+    </div>
+    <input type="file" id="fileInput" accept="video/*" hidden>
+    <input type="file" id="filesInput" accept="video/*" multiple hidden>
+  </div>
+
+  <div class="pending" id="pending" hidden>
+    <div class="row">
+      <video id="pv" muted playsinline></video>
+      <div class="f">
+        <label>视频名称（客户看到的标题）</label>
+        <input type="text" id="pname" maxlength="40" placeholder="例如：发光字接线方法">
+        <div class="meta" id="pmeta"></div>
+      </div>
+    </div>
+    <div class="acts">
+      <button class="no" id="pcancel">取消</button>
+      <button class="ok" id="psave">发布，生成二维码</button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>视频库 <span id="cnt" style="color:#8A8A82;font-weight:500"></span></h2>
+    <div class="lib" id="lib"></div>
+  </div>
+
+  <div class="foot"><span>广州市正力广告有限公司 · 企业端</span><span id="roleFoot">客服</span></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="vendor/qrcode-generator.js"></script>
+<script>
+/* ---------- 角色与权限 ---------- */
+/* 单一企业令牌：上传 / 改名 / 撤回 / 删除共用一把钥匙。
+   正式上线时这行删掉，改由后端校验后下发 token。 */
+var ENTERPRISE_TOKEN = 'ZL8888';
+var ROLES = {};
+ROLES[ENTERPRISE_TOKEN] = { role: '企业账号', can: ['upload', 'rename', 'toggle', 'delete'] };
+var ME = null;
+var filter = 'all';
+
+/* ---------- IndexedDB ---------- */
+var DB = null;
+function openDB() {
+  return new Promise(function (resolve, reject) {
+    var req = indexedDB.open('zl_videos', 1);
+    req.onupgradeneeded = function (e) {
+      var db = e.target.result;
+      if (!db.objectStoreNames.contains('videos')) db.createObjectStore('videos', { keyPath: 'id' });
+    };
+    req.onsuccess = function (e) { DB = e.target.result; resolve(DB); };
+    req.onerror = function () { reject(req.error); };
+  });
+}
+function tx(mode) { return DB.transaction('videos', mode).objectStore('videos'); }
+function dbAll() {
+  return new Promise(function (res) {
+    var r = tx('readonly').getAll();
+    r.onsuccess = function () { res(r.result || []); };
+    r.onerror = function () { res([]); };
+  });
+}
+function dbPut(obj) {
+  return new Promise(function (res) {
+    var r = tx('readwrite').put(obj);
+    r.onsuccess = function () { res(true); };
+    r.onerror = function () { res(false); };
+  });
+}
+function dbDel(id) {
+  return new Promise(function (res) {
+    var r = tx('readwrite').delete(id);
+    r.onsuccess = function () { res(true); };
+    r.onerror = function () { res(false); };
+  });
+}
+
+/* ---------- 二维码 ---------- */
+function qrCanvas(url, size) {
+  var qr = qrcode(0, 'M');
+  qr.addData(url);
+  qr.make();
+  var n = qr.getModuleCount(), margin = 4, total = n + margin * 2;
+  var scale = Math.max(2, Math.floor(size / total));
+  var px = scale * total;
+  var c = document.createElement('canvas');
+  c.width = c.height = px;
+  var ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, px, px);
+  ctx.fillStyle = '#000';
+  for (var r = 0; r < n; r++) for (var col = 0; col < n; col++) {
+    if (qr.isDark(r, col)) ctx.fillRect((col + margin) * scale, (r + margin) * scale, scale, scale);
+  }
+  return c;
+}
+function playUrl(id) {
+  return location.origin + location.pathname.replace(/[^/]*$/, '') + 'video.html?id=' + id;
+}
+
+/* ---------- 工具 ---------- */
+function toast(t) {
+  var el = document.getElementById('toast');
+  el.textContent = t; el.classList.add('on');
+  clearTimeout(el._t);
+  el._t = setTimeout(function () { el.classList.remove('on'); }, 1800);
+}
+function fmtSize(b) { return (b / 1048576).toFixed(1) + ' MB'; }
+function fmtDur(s) {
+  if (!s || !isFinite(s)) return '—';
+  var m = Math.floor(s / 60), ss = Math.round(s % 60);
+  return m + ':' + (ss < 10 ? '0' : '') + ss;
+}
+function can(a) { return ME && ME.can.indexOf(a) >= 0; }
+
+/* ---------- 渲染 ---------- */
+function renderKpi(list) {
+  document.getElementById('k-total').textContent = list.length;
+  document.getElementById('k-live').textContent = list.filter(function (v) { return v.status === 'live'; }).length;
+  document.getElementById('k-off').textContent = list.filter(function (v) { return v.status === 'off'; }).length;
+  document.getElementById('cnt').textContent = '（' + list.length + '）';
+}
+function renderLib(list) {
+  var box = document.getElementById('lib');
+  var shown = list.filter(function (v) { return filter === 'all' || v.status === filter; });
+  if (!shown.length) {
+    box.innerHTML = '<div class="empty">' + (filter === 'all' ? '还没有视频，从上面传一个试试' : '这一栏是空的') + '</div>';
+    return;
+  }
+  box.innerHTML = '';
+  shown.forEach(function (v) {
+    var el = document.createElement('div');
+    el.className = 'item';
+    var tag = v.status === 'live'
+      ? '<span class="tag live">在线</span>'
+      : '<span class="tag off">已撤回</span>';
+    el.innerHTML =
+      '<div class="thumb"><div class="ph" style="width:100%;height:100%;background:#111"></div></div>' +
+      '<div class="info">' +
+        '<div class="nm">' + v.name + tag + '</div>' +
+        '<div class="sub">' + fmtDur(v.duration) + ' · ' + fmtSize(v.size) + ' · ' + v.createdAt + ' · 编号 ' + v.id.slice(-6).toUpperCase() + '</div>' +
+        '<div class="acts">' +
+          '<button data-act="preview">预览</button>' +
+          (can('rename') ? '<button data-act="rename">改名</button>' : '') +
+          (can('toggle') ? '<button data-act="toggle">' + (v.status === 'live' ? '撤回' : '恢复上架') + '</button>' : '') +
+          '<button data-act="qr">下载二维码</button>' +
+          (can('delete') ? '<button class="warn" data-act="delete">删除</button>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="qr"></div>';
+
+    // 缩略图：取首帧
+    var thumbBox = el.querySelector('.thumb');
+    var url = URL.createObjectURL(v.blob);
+    var vid = document.createElement('video');
+    vid.src = url; vid.muted = true; vid.playsInline = true; vid.preload = 'metadata';
+    vid.onloadeddata = function () { try { vid.currentTime = 0.1; } catch (e) {} };
+    vid.onseeked = function () {
+      var c = document.createElement('canvas');
+      c.width = 192; c.height = 108;
+      try { c.getContext('2d').drawImage(vid, 0, 0, 192, 108); thumbBox.innerHTML = ''; thumbBox.appendChild(c); } catch (e) {}
+    };
+    if (v.status === 'off') {
+      var off = document.createElement('div'); off.className = 'off'; off.textContent = '已撤回';
+      thumbBox.appendChild(off);
+    }
+
+    // 二维码
+    var qrBox = el.querySelector('.qr');
+    var q = qrCanvas(playUrl(v.id), 260);
+    q.style.width = '86px'; q.style.height = '86px';
+    qrBox.appendChild(q);
+    var a = document.createElement('a');
+    a.href = playUrl(v.id); a.textContent = '打开播放页'; a.target = '_blank';
+    qrBox.appendChild(a);
+
+    el.addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      var act = btn.getAttribute('data-act');
+      if (act === 'preview') { window.open(playUrl(v.id), '_blank'); }
+      if (act === 'rename') {
+        var nn = prompt('新的视频名称', v.name);
+        if (nn && nn.trim()) { v.name = nn.trim().slice(0, 40); dbPut(v).then(refresh); toast('已改名'); }
+      }
+      if (act === 'toggle') {
+        v.status = v.status === 'live' ? 'off' : 'live';
+        dbPut(v).then(refresh);
+        toast(v.status === 'live' ? '已恢复上架' : '已撤回，客户扫码看不到');
+      }
+      if (act === 'qr') {
+        var big = qrCanvas(playUrl(v.id), 720);
+        var link = document.createElement('a');
+        link.download = '二维码-' + v.name + '.png';
+        link.href = big.toDataURL('image/png');
+        link.click();
+        toast('二维码已下载');
+      }
+      if (act === 'delete') {
+        if (!confirm('删除「' + v.name + '」？客户扫码会失效')) return;
+        dbDel(v.id).then(function () { refresh(); toast('已删除'); });
+      }
+    });
+    box.appendChild(el);
+  });
+}
+
+var CACHE = [];
+function refresh() {
+  dbAll().then(function (list) {
+    list.sort(function (a, b) { return b.ts - a.ts; });
+    CACHE = list;
+    renderKpi(list); renderLib(list);
+  });
+}
+
+/* ---------- 上传 ---------- */
+var pendingBlob = null, pendingFile = null;
+function handleFile(file) {
+  if (!file) return;
+  if (!/^video\//.test(file.type) && !/\.(mp4|mov|m4v|webm)$/i.test(file.name)) { toast('只支持视频文件'); return; }
+  if (file.size > 500 * 1048576) { toast('单个文件不能超过 500MB'); return; }
+  pendingBlob = file; pendingFile = file;
+  var pv = document.getElementById('pv');
+  pv.src = URL.createObjectURL(file);
+  document.getElementById('pending').hidden = false;
+  var base = file.name.replace(/\.[^.]+$/, '');
+  document.getElementById('pname').value = base;
+  document.getElementById('pmeta').textContent = fmtSize(file.size) + ' · 读取时长中…';
+  pv.onloadedmetadata = function () {
+    document.getElementById('pmeta').textContent = fmtSize(file.size) + ' · ' + fmtDur(pv.duration);
+    pendingBlob._duration = pv.duration;
+  };
+  document.getElementById('pending').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function resetPending() {
+  pendingBlob = null; pendingFile = null;
+  document.getElementById('pending').hidden = true;
+  document.getElementById('pv').removeAttribute('src');
+  document.getElementById('fileInput').value = '';
+  document.getElementById('filesInput').value = '';
+}
+document.getElementById('pickFile').addEventListener('click', function () { document.getElementById('fileInput').click(); });
+document.getElementById('pickFiles').addEventListener('click', function () { document.getElementById('filesInput').click(); });
+document.getElementById('fileInput').addEventListener('change', function (e) { handleFile(e.target.files[0]); });
+document.getElementById('filesInput').addEventListener('change', function (e) {
+  var fs = Array.from(e.target.files || []);
+  if (!fs.length) return;
+  handleFile(fs[0]);
+  if (fs.length > 1) toast('一次演示处理一个，共选 ' + fs.length + ' 个');
+});
+var drop = document.getElementById('drop');
+['dragenter', 'dragover'].forEach(function (ev) {
+  drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
+});
+['dragleave', 'drop'].forEach(function (ev) {
+  drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); });
+});
+drop.addEventListener('drop', function (e) {
+  var f = e.dataTransfer.files && e.dataTransfer.files[0];
+  handleFile(f);
+});
+document.getElementById('pcancel').addEventListener('click', resetPending);
+document.getElementById('psave').addEventListener('click', function () {
+  var name = document.getElementById('pname').value.trim();
+  if (!name) { toast('先给视频起个名字'); return; }
+  if (!pendingFile) { toast('没有选到文件'); return; }
+  var id = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  var rec = {
+    id: id, name: name, status: 'live', ts: Date.now(),
+    createdAt: new Date().toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' }).replace(/\//g, '-'),
+    size: pendingFile.size,
+    duration: pendingFile._duration || 0,
+    blob: pendingFile
+  };
+  dbPut(rec).then(function (ok) {
+    if (!ok) { toast('保存失败，浏览器存储可能满了'); return; }
+    resetPending();
+    refresh();
+    toast('已发布，二维码已生成');
+  });
+});
+
+/* ---------- 过滤 ---------- */
+document.querySelectorAll('.hd .tabs button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('.hd .tabs button').forEach(function (x) { x.classList.remove('on'); });
+    b.classList.add('on');
+    filter = b.getAttribute('data-filter');
+    renderLib(CACHE);
+  });
+});
+
+/* ---------- 登录 ---------- */
+function enterApp(key) {
+  var r = ROLES[key];
+  if (!r) { document.getElementById('gerr').textContent = '密钥不对'; return false; }
+  ME = r;
+  document.getElementById('whoRole').textContent = r.role;
+  document.getElementById('roleFoot').textContent = r.role + ' · 权限 ' + r.can.length + ' 项';
+  document.getElementById('gate').hidden = true;
+  document.getElementById('app').hidden = false;
+  document.getElementById('gerr').textContent = '';
+  document.getElementById('gate').style.display = 'none';
+  refresh();
+  return true;
+}
+document.getElementById('enter').addEventListener('click', function () {
+  enterApp(document.getElementById('key').value.trim());
+});
+document.getElementById('key').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') enterApp(document.getElementById('key').value.trim());
+});
+document.getElementById('logout').addEventListener('click', function () {
+  location.reload();
+});
+
+/* ---------- 启动 ---------- */
+openDB().then(function () {
+  var saved = sessionStorage.getItem('zl_ent_key');
+  if (saved) enterApp(saved);
+  document.getElementById('enter').addEventListener('click', function () {
+    sessionStorage.setItem('zl_ent_key', document.getElementById('key').value.trim());
+  });
+}).catch(function () { toast('浏览器不支持本地存储'); });
+</script>
+</body>
+</html>

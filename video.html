@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>正力广告 · 安装教程</title>
+<style>
+  :root{--paper:#F2F1EC;--ink:#141414;--yellow:#F5C400;--dim:#8A8A82;--line:#DCDBD3;--line2:#C6C5BC;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.45;}
+  body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;background:var(--yellow);z-index:9;}
+  body{padding-top:3px;}
+  .wrap{max-width:560px;margin:0 auto;padding:0 20px 36px;}
+  .top{display:flex;align-items:center;gap:10px;padding:16px 0 0;}
+  .top img{width:28px;height:28px;}
+  .top .co{font-size:11.5px;font-weight:800;letter-spacing:.2px;}
+  .top .no{margin-left:auto;font-size:10px;color:var(--dim);letter-spacing:1.2px;}
+  .bar{display:flex;align-items:center;justify-content:space-between;margin-top:8px;border-bottom:1px solid var(--line);}
+  .bar a{display:flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;font-size:13px;font-weight:700;}
+  .bar .sn{font-size:10px;color:var(--dim);letter-spacing:1.5px;font-variant-numeric:tabular-nums;}
+  h1{font-size:27px;font-weight:900;letter-spacing:-1.3px;line-height:1.12;padding:18px 0 0;}
+  .meta{margin-top:6px;padding-bottom:14px;font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums;}
+  video{width:100%;display:block;background:#000;border:1px solid var(--line2);border-radius:1px;}
+  .msg{margin-top:20px;background:#fff;border:1px solid var(--line);border-radius:1px;padding:22px 16px;
+    font-size:13.5px;color:var(--dim);text-align:center;line-height:1.9;}
+  .msg b{display:block;font-size:15px;color:var(--ink);margin-bottom:6px;letter-spacing:-.2px;}
+  footer{display:flex;justify-content:space-between;margin-top:26px;padding-top:14px;
+    border-top:1px solid var(--line);font-size:9.5px;color:var(--dim);letter-spacing:1.2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <img src="logo.jpg" alt="正力广告">
+    <div class="co">广州市正力广告有限公司</div>
+    <div class="no">NO.2026-1201</div>
+  </div>
+  <div class="bar">
+    <a href="index.html">&#8249; 全部教程</a>
+    <span class="sn" id="sn">—</span>
+  </div>
+
+  <h1 id="title">加载中</h1>
+  <div class="meta" id="meta"></div>
+
+  <div id="stage"></div>
+
+  <footer><span>广州市正力广告有限公司</span><span>GUANGZHOU · CN</span></footer>
+</div>
+
+<script>
+function qid() {
+  var m = location.search.match(/[?&]id=([^&]+)/);
+  return m ? decodeURIComponent(m[1]) : '';
+}
+function fmtDur(s) {
+  if (!s || !isFinite(s)) return '—';
+  var m = Math.floor(s / 60), ss = Math.round(s % 60);
+  return m + ':' + (ss < 10 ? '0' : '') + ss;
+}
+function show(msg, title) {
+  document.getElementById('title').textContent = title || '视频不可用';
+  document.getElementById('meta').textContent = '';
+  document.getElementById('stage').innerHTML = '<div class="msg"><b>' + msg + '</b>请让发送方重新发一个二维码</div>';
+}
+function openDB() {
+  return new Promise(function (resolve, reject) {
+    var req = indexedDB.open('zl_videos', 1);
+    req.onupgradeneeded = function (e) {
+      var db = e.target.result;
+      if (!db.objectStoreNames.contains('videos')) db.createObjectStore('videos', { keyPath: 'id' });
+    };
+    req.onsuccess = function (e) { resolve(e.target.result); };
+    req.onerror = function () { reject(req.error); };
+  });
+}
+var id = qid();
+if (!id) { show('链接不完整'); }
+else {
+  openDB().then(function (db) {
+    var r = db.transaction('videos', 'readonly').objectStore('videos').get(id);
+    r.onsuccess = function () {
+      var v = r.result;
+      if (!v) return show('这个视频不存在', '视频不存在');
+      if (v.status !== 'live') return show('视频已撤回', '视频已撤回');
+      document.title = v.name + ' · 正力广告';
+      document.getElementById('title').textContent = v.name;
+      document.getElementById('sn').textContent = '编号 ' + v.id.slice(-6).toUpperCase();
+      document.getElementById('meta').textContent = fmtDur(v.duration) + ' · ' + v.createdAt;
+      var url = URL.createObjectURL(v.blob);
+      var el = document.createElement('video');
+      el.src = url; el.controls = true; el.playsInline = true; el.preload = 'metadata';
+      document.getElementById('stage').appendChild(el);
+    };
+    r.onerror = function () { show('读取失败'); };
+  }).catch(function () { show('浏览器不支持本地播放'); });
+}
+</script>
+</body>
+</html>

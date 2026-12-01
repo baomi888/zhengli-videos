@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UV 软膜 · 正力广告</title>
+<style>
+  :root{--paper:#F2F1EC;--ink:#141414;--yellow:#F5C400;--dim:#8A8A82;--line:#DCDBD3;--line2:#C6C5BC;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.45;}
+  .wrap{max-width:560px;margin:0 auto;padding:0 20px 32px;}
+  .top{display:flex;align-items:center;gap:10px;padding:16px 0 0;}
+  .top img{width:28px;height:28px;flex:none;}
+  .top .co{font-size:11.5px;font-weight:800;letter-spacing:.2px;line-height:1.2;}
+  .top .no{margin-left:auto;font-size:10px;color:var(--dim);letter-spacing:1.2px;font-variant-numeric:tabular-nums;}
+  .bar{display:flex;align-items:center;justify-content:space-between;margin-top:8px;
+    border-bottom:1px solid var(--line);}
+  .bar a{display:flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;
+    font-size:13px;font-weight:700;letter-spacing:.3px;}
+  .bar .sn{font-size:10px;color:var(--dim);letter-spacing:1.5px;font-variant-numeric:tabular-nums;}
+  h1{font-size:27px;font-weight:900;letter-spacing:-1.3px;line-height:1.12;padding:18px 0 0;}
+  h1.en{font-size:20px;letter-spacing:-.2px;}
+  .meta{margin-top:6px;padding-bottom:14px;font-size:11.5px;color:var(--dim);
+    letter-spacing:.3px;font-variant-numeric:tabular-nums;}
+  .meta i{font-style:normal;}
+  video{width:100%;display:block;background:#000;border:1px solid var(--line2);border-radius:1px;}
+  .note{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:1px;
+    padding:15px 15px 14px;font-size:14px;color:#33332E;line-height:1.8;}
+  .note .lb{display:inline-block;background:var(--yellow);color:var(--ink);font-size:9.5px;
+    font-weight:900;letter-spacing:1.8px;padding:2px 6px;border-radius:1px;
+    margin-right:9px;vertical-align:2px;}
+  .next{display:flex;align-items:center;gap:10px;margin-top:18px;min-height:52px;
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    text-decoration:none;color:var(--ink);}
+  .next .lbl{font-size:10px;color:var(--dim);letter-spacing:1.6px;}
+  .next .nt{font-size:14px;font-weight:800;letter-spacing:-.2px;}
+  .next .ar{margin-left:auto;font-size:16px;color:var(--dim);}
+  footer{display:flex;justify-content:space-between;margin-top:24px;padding-top:14px;
+    font-size:9.5px;color:var(--dim);letter-spacing:1.2px;}
+  body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;background:var(--yellow);z-index:9;}
+  body{padding-top:3px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <img src="logo.jpg" alt="正力广告">
+    <div class="co">广州市正力广告有限公司</div>
+    <div class="no">NO.2026-1201</div>
+  </div>
+
+  <div class="bar">
+    <a href="index.html">&#8249; 全部教程</a>
+    <span class="sn">06 / 06</span>
+  </div>
+
+  <h1>UV 软膜</h1>
+  <div class="meta">1:13<span> · </span>卡槽<span> · </span><i id="vc"></i></div>
+
+  <video src="videos/uv-ruanmo.mp4" controls playsinline preload="metadata"></video>
+
+  <div class="note"><span class="lb">要点</span>先装一角，再装对角；膜角折 90° 推入灯箱角；卡好中间，再把边条依次按入卡槽。</div>
+
+  <a class="next" href="index.html"><span class="lbl">回目录</span><span class="nt">全部教程</span><span class="ar">&#8250;</span></a>
+
+  <footer><span>广州市正力广告有限公司</span><span>GUANGZHOU · CN</span></footer>
+</div>
+<script>
+(function () {
+  var m = location.search.match(/[?&]sharecode=([^&]+)/);
+  if (!m) return;
+  var sc = m[1];
+  document.querySelectorAll('a[href]').forEach(function (a) {
+    var h = a.getAttribute('href');
+    if (h && !/^https?:/i.test(h) && h.indexOf('sharecode') < 0) { a.setAttribute('href', h + '?sharecode=' + sc); }
+  });
+  document.querySelectorAll('video[src]').forEach(function (v) {
+    var s = v.getAttribute('src');
+    if (s && s.indexOf('sharecode') < 0) { v.setAttribute('src', s + '?sharecode=' + sc); }
+  });
+})();
+</script>
+<script src="vendor/workbuddy-cloud-sdk.js"></script>
+<script src="app-cloud.js"></script>
+<script>
+(function () {
+  var slug = 'uv-ruanmo';
+  AppCloud.recordView(slug).then(function () {
+    return AppCloud.getViewCount(slug);
+  }).then(function (n) {
+    var el = document.getElementById('vc');
+    if (el && n !== null) el.textContent = n + ' 次播放';
+  });
+})();
+</script>
+
+<script src="vendor/gsap.min.js"></script>
+<script>
+(function () {
+  if (!window.gsap) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  gsap.timeline({ defaults: { ease: 'power2.out' } })
+    .from('.bar', { autoAlpha: 0, y: -6, duration: 0.4 })
+    .from('h1', { autoAlpha: 0, y: 12, duration: 0.5 }, '-=0.2')
+    .from('.meta', { autoAlpha: 0, duration: 0.3 }, '-=0.3')
+    .from('video', { autoAlpha: 0, y: 12, duration: 0.55 }, '-=0.25')
+    .from('.note', { autoAlpha: 0, y: 10, duration: 0.45 }, '-=0.28')
+    .from('.next', { autoAlpha: 0, y: 8, duration: 0.4 }, '-=0.25');
+})();
+</script>
+</body>
+</html>
