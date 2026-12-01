@@ -40,6 +40,14 @@
     font-size:9.5px;color:var(--dim);letter-spacing:1.2px;}
   body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;background:var(--yellow);z-index:9;}
   body{padding-top:3px;}
+  @media (min-width:760px){
+    .wrap{max-width:760px;}
+    h1{font-size:32px;}
+    video{border-width:1px;}
+  }
+  @media (min-width:1100px){
+    .wrap{max-width:900px;}
+  }
 </style>
 </head>
 <body>
@@ -56,7 +64,7 @@
   </div>
 
   <h1>迷你字</h1>
-  <div class="meta">4:22<span> · </span>玻璃胶<span> · </span><i id="vc"></i></div>
+  <div class="meta">4:22<span> · </span>玻璃胶</div>
 
   <video src="videos/minizi.mp4" controls playsinline preload="metadata"></video>
 
@@ -81,8 +89,6 @@
   });
 })();
 </script>
-<script src="vendor/workbuddy-cloud-sdk.js"></script>
-<script src="app-cloud.js"></script>
 <script>
 (function () {
   var slug = 'minizi';
