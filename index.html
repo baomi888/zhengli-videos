@@ -194,6 +194,7 @@ var VIDEOS = [
     note:'先装一角，再装对角；膜角折 90° 推入灯箱角；卡好中间，再把边条依次按入卡槽。' }
 ];
 
+var COS_BASE = 'https://zhengli-video-1529568986.cos.ap-guangzhou.myqcloud.com/';
 var rows = document.getElementById('rows');
 VIDEOS.forEach(function (v, i) {
   var a = document.createElement('a');
@@ -216,7 +217,7 @@ function select(i) {
   curIndex = i;
   var v = VIDEOS[i];
   var p = document.getElementById('player');
-  p.src = 'videos/' + v.slug + '.mp4';
+  p.src = COS_BASE + v.slug + '.mp4';
   p.poster = 'thumbs/' + v.slug + '.jpg';
   p.load();
   document.getElementById('pTitle').textContent = v.no + ' ' + v.name;
