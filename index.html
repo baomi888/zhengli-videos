@@ -19,15 +19,15 @@
   /* 真正的自适应：随视口增长，上限 1680，两侧随比例留白 */
   .wrap{width:100%;max-width:1680px;margin:0 auto;padding:0 var(--pad) 44px;}
 
-  .top{display:flex;align-items:center;gap:10px;padding:16px 0 0;}
-  .top img{width:32px;height:32px;flex:none;}
-  .top .co{font-size:13.5px;font-weight:800;letter-spacing:.2px;line-height:1.25;}
-  .top .co span{display:block;font-size:7.5px;font-weight:500;color:var(--dim);letter-spacing:1.4px;margin-top:2px;}
-  .top .no{margin-left:auto;font-size:9.5px;color:var(--dim);letter-spacing:1px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .top{display:flex;align-items:center;gap:clamp(10px,.9vw,18px);padding:16px 0 0;}
+  .top img{width:clamp(32px,2.6vw,56px);height:clamp(32px,2.6vw,56px);flex:none;}
+  .top .co{font-size:clamp(13.5px,1.15vw,22px);font-weight:800;letter-spacing:.2px;line-height:1.25;}
+  .top .co span{display:block;font-size:clamp(7.5px,.62vw,12px);font-weight:500;color:var(--dim);letter-spacing:1.4px;margin-top:2px;}
+  .top .no{margin-left:auto;font-size:clamp(9.5px,.72vw,14px);color:var(--dim);letter-spacing:1px;font-variant-numeric:tabular-nums;white-space:nowrap;}
 
   .hd{display:flex;align-items:flex-end;justify-content:space-between;
-    padding:16px 0 12px;margin-top:10px;border-bottom:2px solid var(--ink);}
-  .hd h1{font-size:clamp(27px,3.4vw,52px);font-weight:900;letter-spacing:-1.8px;line-height:1;}
+    padding:12px 0 10px;margin-top:6px;border-bottom:2px solid var(--ink);}
+  .hd h1{font-size:clamp(27px,3vw,44px);font-weight:900;letter-spacing:-1.8px;line-height:1;}
   .hd .cnt{font-size:9.5px;color:var(--dim);letter-spacing:1.2px;padding-bottom:3px;}
 
   .main{margin-top:14px;}
@@ -47,6 +47,20 @@
   .stage .pnext .lbl{font-size:9.5px;color:var(--dim);letter-spacing:1.2px;}
   .stage .pnext .nt{font-size:12.5px;font-weight:800;}
   .stage .pnext .ar{margin-left:auto;color:var(--dim);font-size:14px;}
+
+  .noterow{margin-top:12px;}
+  .qrow{display:flex;align-items:center;gap:16px;margin-top:12px;padding-top:10px;
+    border-top:1px solid var(--line);}
+  @media (min-width:1100px){
+    .noterow{display:flex;gap:20px;align-items:flex-start;}
+    .noterow .pnote{margin-top:0;flex:1;}
+    .noterow .qrow{margin-top:0;padding-top:0;border-top:0;flex:none;display:block;text-align:center;}
+    .noterow .qrow .qt{margin-top:6px;text-align:left;}
+  }
+  .qrow canvas{width:clamp(92px,6vw,128px);height:auto;display:block;border:1px solid var(--line);}
+  .qrow .qt{font-size:clamp(11px,.85vw,14px);color:var(--mid,#4A4A45);line-height:1.6;}
+  .qrow .qt b{display:block;color:var(--ink);font-size:clamp(12.5px,1vw,16px);margin-bottom:4px;}
+  .qrow a{display:inline-block;margin-top:6px;font-size:11px;color:var(--dim);text-decoration:underline;}
 
   .rows{margin-top:22px;}
   .row{display:grid;grid-template-columns:64px 30px 1fr auto;align-items:center;gap:9px;
@@ -93,7 +107,7 @@
     .wrap{max-width:none;}          /* 大屏不再锁死宽度 */
     .main{display:grid;grid-template-columns:clamp(360px,27vw,700px) 1fr;
       gap:clamp(24px,2vw,48px);align-items:start;}
-    .stage video{max-height:70vh;object-fit:contain;}
+    .stage video{max-height:56vh;object-fit:contain;}
     .main .rows{grid-column:1;grid-row:1;margin-top:0;}
     .main .stage{grid-column:2;grid-row:1;}
     .stage .st h2{font-size:clamp(22px,1.9vw,30px);}
@@ -135,7 +149,14 @@
       <video id="player" controls playsinline preload="metadata"></video>
       <div class="st"><h2 id="pTitle">—</h2><span class="sn" id="pSn"></span></div>
       <div class="pmeta" id="pMeta"></div>
-      <div class="pnote"><span class="lb">要点</span><span id="pNote"></span></div>
+      <div class="noterow">
+        <div class="pnote"><span class="lb">要点</span><span id="pNote"></span></div>
+        <div class="qrow">
+          <canvas id="pQr"></canvas>
+          <div class="qt"><b id="qName">—</b>扫码直接看这一集<a id="qDl" download>下载二维码</a></div>
+        </div>
+      </div>
+
       <a class="pnext" id="pNext" href="#"><span class="lbl">下一集</span><span class="nt" id="pNextT"></span><span class="ar">›</span></a>
     </aside>
 
@@ -145,6 +166,7 @@
   <footer><span>广州市正力广告有限公司</span><span>GUANGZHOU · CN</span></footer>
 </div>
 
+<script src="vendor/qrcode-generator.js"></script>
 <script>
 var VIDEOS = [
   { no:'01', slug:'faguangzi', name:'广告发光字', dur:'4:40', tag:'LED 12V',
@@ -194,12 +216,35 @@ function select(i) {
   link.href = nx.slug + '.html';
   document.getElementById('pNextT').textContent = nx.no + ' ' + nx.name;
   link.onclick = function (e) { e.preventDefault(); select((i + 1) % VIDEOS.length); };
+  drawQr(v);
   Array.prototype.forEach.call(rows.children, function (r, j) {
     r.classList.toggle('on', j === i);
     var b = r.querySelector('.play');
     if (b) b.textContent = (j === i) ? '正在播放' : '播放';
   });
 }
+function drawQr(v) {
+  var c = document.getElementById('pQr');
+  if (!c || !window.qrcode) return;
+  var url = location.origin + location.pathname.replace(/[^/]*$/, '') + v.slug + '.html';
+  var qr = qrcode(0, 'M');
+  qr.addData(url); qr.make();
+  var n = qr.getModuleCount(), margin = 3, total = n + margin * 2;
+  var scale = Math.max(2, Math.floor(300 / total));
+  var px = scale * total;
+  c.width = px; c.height = px;
+  var ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, px, px);
+  ctx.fillStyle = '#000';
+  for (var r = 0; r < n; r++) for (var col = 0; col < n; col++) {
+    if (qr.isDark(r, col)) ctx.fillRect((col + margin) * scale, (r + margin) * scale, scale, scale);
+  }
+  document.getElementById('qName').textContent = v.no + ' ' + v.name;
+  var dl = document.getElementById('qDl');
+  dl.href = c.toDataURL('image/png');
+  dl.setAttribute('download', '二维码-' + v.name + '.png');
+}
+
 select(0);
 </script>
 
