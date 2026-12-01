@@ -148,7 +148,7 @@
 
   <div class="hd">
     <h1>安装教程</h1>
-    <div class="cnt">6 道工序</div>
+    <div class="cnt">8 道工序</div>
   </div>
 
   <div class="main">
@@ -191,7 +191,11 @@ var VIDEOS = [
   { no:'05', slug:'minizi', name:'迷你字', dur:'4:22', tag:'玻璃胶',
     note:'逐字试亮；备玻璃胶、手枪钻、6 厘麻花钻（出线孔）、卷尺；按比例铺图纸后逐字固定。' },
   { no:'06', slug:'uv-ruanmo', name:'UV 软膜', dur:'1:13', tag:'卡槽',
-    note:'先装一角，再装对角；膜角折 90° 推入灯箱角；卡好中间，再把边条依次按入卡槽。' }
+    note:'先装一角，再装对角；膜角折 90° 推入灯箱角；卡好中间，再把边条依次按入卡槽。' },
+  { no:'07', slug:'shuijingzi', name:'水晶字', dur:'2:59', tag:'亚克力 · 接线',
+    note:'亚克力字透光均匀，安装前逐字试亮；底板打玻璃胶或结构胶，出线孔位置按图纸先钻好再上墙。' },
+  { no:'08', slug:'jixian-full', name:'接线详解', dur:'3:50', tag:'红蓝线 · 接头',
+    note:'红蓝线确认正负极后再并联；多组线并到一个电源，接头压紧或焊锡后加热缩管，最后整体绝缘包扎。' }
 ];
 
 var COS_BASE = 'https://zhengli-video-1529568986.cos.ap-guangzhou.myqcloud.com/';
@@ -217,7 +221,8 @@ function select(i) {
   curIndex = i;
   var v = VIDEOS[i];
   var p = document.getElementById('player');
-  p.src = COS_BASE + v.slug + '.mp4';
+  var f = (v.slug === 'shuijingzi' || v.slug === 'jixian-full') ? 'new-src-' + v.slug : v.slug;
+  p.src = COS_BASE + f + '.mp4';
   p.poster = 'thumbs/' + v.slug + '.jpg';
   p.load();
   document.getElementById('pTitle').textContent = v.no + ' ' + v.name;
