@@ -148,6 +148,8 @@
     .top .co{font-size:12px;}
   }
 
+  .wxtip .wxcopy{display:block;margin:10px auto 0;padding:9px 16px;background:#F5C400;color:#141414;
+    border:0;border-radius:2px;font-family:inherit;font-size:13px;font-weight:800;letter-spacing:.5px;cursor:pointer;}
   .wxtip{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);
     background:#141414;color:#fff;padding:12px 18px;border-radius:2px;
     font-size:13px;letter-spacing:.3px;z-index:99;max-width:90vw;text-align:center;
@@ -399,20 +401,37 @@ select(0);
 
 <script>
 (function () {
-  // 微信内置浏览器不允许跳转淘宝 APP，只能引导「在浏览器打开」
+  // 微信内置浏览器禁止外部 APP 跳转，退一步：复制链接 → 打开淘宝自动识别
   var isWX = /MicroMessenger/i.test(navigator.userAgent);
   if (!isWX) return;
   var shop = document.querySelector('.contact a.shop');
   if (!shop) return;
+  var url = shop.getAttribute('href');
+
+  function copy(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return Promise.resolve();
+  }
+
   shop.addEventListener('click', function (e) {
     e.preventDefault();
     var old = document.querySelector('.wxtip');
     if (old) old.remove();
     var t = document.createElement('div');
     t.className = 'wxtip';
-    t.innerHTML = '微信里打不开淘宝<br>点右上角「···」→「在浏览器打开」';
+    t.innerHTML = '微信里跳不到淘宝<br><button class="wxcopy">复制链接，去淘宝打开</button>';
     document.body.appendChild(t);
-    setTimeout(function () { t.remove(); }, 3600);
+    t.querySelector('.wxcopy').addEventListener('click', function () {
+      copy(url);
+      t.innerHTML = '已复制 · 打开淘宝 APP 会自动识别';
+      setTimeout(function () { if (t.parentNode) t.remove(); }, 3400);
+    });
+    setTimeout(function () { if (t.parentNode) t.remove(); }, 8000);
   });
 })();
 </script>
