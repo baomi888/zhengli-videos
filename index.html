@@ -147,6 +147,11 @@
     .top img{width:28px;height:28px;}
     .top .co{font-size:12px;}
   }
+
+  .wxtip{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);
+    background:#141414;color:#fff;padding:12px 18px;border-radius:2px;
+    font-size:13px;letter-spacing:.3px;z-index:99;max-width:90vw;text-align:center;
+    line-height:1.6;box-shadow:0 6px 24px rgba(0,0,0,.18);}
 </style>
 </head>
 <body>
@@ -389,6 +394,26 @@ select(0);
     .from('.hd h1', { autoAlpha: 0, y: 14, duration: 0.5 }, '-=0.2')
     .from('.stage', { autoAlpha: 0, y: 10, duration: 0.5 }, '-=0.25')
     .from('.row', { autoAlpha: 0, y: 12, duration: 0.38, stagger: 0.05 }, '-=0.3');
+})();
+</script>
+
+<script>
+(function () {
+  // 微信内置浏览器不允许跳转淘宝 APP，只能引导「在浏览器打开」
+  var isWX = /MicroMessenger/i.test(navigator.userAgent);
+  if (!isWX) return;
+  var shop = document.querySelector('.contact a.shop');
+  if (!shop) return;
+  shop.addEventListener('click', function (e) {
+    e.preventDefault();
+    var old = document.querySelector('.wxtip');
+    if (old) old.remove();
+    var t = document.createElement('div');
+    t.className = 'wxtip';
+    t.innerHTML = '微信里打不开淘宝<br>点右上角「···」→「在浏览器打开」';
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 3600);
+  });
 })();
 </script>
 </body>
