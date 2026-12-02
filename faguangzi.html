@@ -48,6 +48,14 @@
   @media (min-width:1100px){
     .wrap{max-width:900px;}
   }
+  .contact{display:flex;align-items:center;gap:clamp(12px,1.2vw,22px);flex-wrap:wrap;
+    padding:clamp(10px,1vw,15px) 0;border-bottom:1px solid var(--line);
+    font-size:clamp(12px,.95vw,15px);color:var(--dim);letter-spacing:.3px;}
+  .contact a{font-weight:900;letter-spacing:.3px;text-decoration:underline;
+    text-underline-offset:3px;text-decoration-thickness:2px;}
+  .contact a.tel{color:#C8311B;text-decoration-color:#E8A79B;}
+  .contact a.shop{color:#1664FF;text-decoration-color:#9FC0FF;}
+  .contact a:hover{color:#B08C00;text-decoration-color:#F5C400;}
 </style>
 </head>
 <body>
@@ -69,6 +77,11 @@
   <video src="https://zhengli-video-1529568986.cos.ap-guangzhou.myqcloud.com/faguangzi.mp4" controls playsinline preload="metadata"></video>
 
   <div class="note"><span class="lb">要点</span>收到货先开箱试灯，确认每个字正常点亮；12V 低压电源对人体无害；提前备好自攻螺丝、玻璃胶。</div>
+
+  <div class="contact">
+    <a class="tel" href="tel:13728023509">联系人电话：13728023509</a>
+    <a class="shop" href="https://e.tb.cn/h.jJUZALz9ypSJQpw?tk=qUWU6Rf8Ne7" target="_blank" rel="noopener">淘宝店铺：广州市正力广告</a>
+  </div>
 
   <a class="next" href="jixian.html"><span class="lbl">下一集</span><span class="nt">02 发光字接线</span><span class="ar">&#8250;</span></a>
 
