@@ -30,6 +30,17 @@
   .hd h1{font-size:clamp(27px,3vw,44px);font-weight:900;letter-spacing:-1.8px;line-height:1;}
   .hd .cnt{font-size:9.5px;color:var(--dim);letter-spacing:1.2px;padding-bottom:3px;}
 
+  .contact{display:flex;align-items:center;gap:clamp(12px,1.2vw,22px);flex-wrap:wrap;
+    padding:clamp(10px,1vw,15px) 0;border-bottom:1px solid var(--line);
+    font-size:clamp(12px,.95vw,15px);color:var(--dim);letter-spacing:.3px;}
+  .contact a{font-weight:900;letter-spacing:.3px;text-decoration:underline;
+    text-underline-offset:3px;text-decoration-thickness:2px;}
+  .contact a.tel{color:#C8311B;text-decoration-color:#E8A79B;}
+  .contact a.shop{color:#1664FF;text-decoration-color:#9FC0FF;}
+  .contact a:hover{color:#B08C00;text-decoration-color:#F5C400;}
+  .contact .sep{color:var(--line2);}
+  .contact .ic{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;}
+
   .main{margin-top:14px;}
 
   .stage video{width:100%;display:block;background:#000;border:1px solid var(--line2);border-radius:1px;}
@@ -151,6 +162,11 @@
     <div class="cnt">8 道工序</div>
   </div>
 
+  <div class="contact">
+    <a class="tel" href="tel:13728023509">联系人电话：13728023509</a>
+    <a class="shop" href="https://item.taobao.com/item.htm?id=38717934224" target="_blank" rel="noopener">淘宝店铺：广州市正力广告</a>
+  </div>
+
   <div class="main">
     <aside class="stage" id="stage">
       <video id="player" controls playsinline preload="metadata"></video>
@@ -227,7 +243,7 @@ function select(i) {
   p.load();
   document.getElementById('pTitle').textContent = v.no + ' ' + v.name;
   document.getElementById('pSn').textContent = v.dur;
-  document.getElementById('pMeta').textContent = v.tag + ' · 共 6 集';
+  document.getElementById('pMeta').textContent = v.tag + ' · 共 8 集';
   document.getElementById('pNote').textContent = v.note;
   var nx = VIDEOS[(i + 1) % VIDEOS.length];
   var link = document.getElementById('pNext');
